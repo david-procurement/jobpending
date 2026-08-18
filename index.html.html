@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Pending Tracker by David</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --success: #047857;
+      --success-soft: #d1fae5;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255,255,255,0.88);
+      font-size: 15px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 16px;
+      margin: 20px 0 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #fff;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1300px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 2;
+      text-align: left;
+      font-size: 13px;
+      color: #374151;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 14px;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 14px;
+      border-bottom: 1px solid #eef2f7;
+      vertical-align: top;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    tbody tr:hover {
+      background: #f8fbff;
+    }
+
+    .no-col {
+      width: 56px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .topic {
+      min-width: 280px;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge.pending {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .badge.clear {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .badge.urgent {
+      background: var(--danger-soft);
+      color: var(--danger);
+      margin-left: 8px;
+    }
+
+    .td-links a {
+      display: inline-block;
+      color: var(--primary);
+      text-decoration: none;
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+
+    .td-links a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-note {
+      padding: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      background: #fcfcfd;
+      border-top: 1px solid var(--line);
+    }
+
+    .empty-state {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Job Pending Tracker by David</h1>
+      <p>Daftar pekerjaan pending yang terstruktur untuk monitoring tindak lanjut, PIC, supplier, dan referensi file/email.</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total Item</div>
+        <div class="stat-value" id="totalCount">14</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="pendingCount">11</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Clear</div>
+        <div class="stat-value" id="clearCount">3</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Urgent / Perlu Follow Up</div>
+        <div class="stat-value" id="urgentCount">3</div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input type="text" id="searchInput" placeholder="Cari topik, supplier, PIC, atau to do..." />
+      <select id="supplierFilter">
+        <option value="">Semua Supplier</option>
+      </select>
+      <div class="chip-group">
+        <button class="chip active" data-filter="all">Semua</button>
+        <button class="chip" data-filter="pending">Pending</button>
+        <button class="chip" data-filter="clear">Clear</button>
+        <button class="chip" data-filter="urgent">Urgent</button>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="no-col">No</th>
+              <th>Status</th>
+              <th>Problem / Topik</th>
+              <th>Supplier</th>
+              <th>PIC Supplier</th>
+              <th>PIC Internal</th>
+              <th>To Do</th>
+              <th>Lokasi File / Email</th>
+            </tr>
+          </thead>
+          <tbody id="jobTableBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="emptyState">Data tidak ditemukan.</div>
+      <div class="footer-note">
+        Last update: 18 Agustus 2026 · Sumber data: job pending.xlsx
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const jobs = [
+      {
+        no: 1,
+        topic: `LCT yang membawa Booster gagal sandar di SJRP karena rampdoor rusak. LCT berlayar balik ke Surabaya. Booster site SJRP akan habis di 31 Agustus 2026`,
+        supplier: `HMSI / Hanwha Mining Services Indonesia`,
+        picSupplier: `Muhammad Rizki <muhammad.rizki@hmsi.co.id>`,
+        picInternal: `Prabarto Sunu, Enday, Deni Kurnia`,
+        todo: `SJR akan menyediakan LCT pengganti, info dari Deni K dan Andre SJR bahwa LCT pengganti ready tgl 21, dan akan berangkat tgl 22 atau 23. Perjalanan SBY ke SJR sekitar 5 hari. Pastikan ke HMSI bahwa mereka bisa ikut LCT tgl 22/23 itu lalu update ke Pak Didik, Bu Indri, Pak Sunu, Pak Enday, Pak Eko Chandra.`,
+        file: `email dengan judul: [URGENT] Matriks Tindak Lanjut Pemenuhan LCT Pengganti Booster 14.896 Pcs - PT SJRP`,
+        status: "pending",
+        urgent: true
+      },
+      {
+        no: 2,
+        topic: `Kendala supplier saat akses DSUPER`,
+        supplier: `-`,
+        picSupplier: `-`,
+        picInternal: `Jiwana`,
+        todo: `Troubleshooting error DSUPER.`,
+        file: `
+          <a href="https://kppmining365-my.sharepoint.com/:x:/r/personal/kkb16017_kppmining_com/Documents/%E2%80%8BFormulir%20Pelaporan%20Kendala%20%26%20Troubleshooting%20Aplikasi%20DSUPER.xlsx?d=w0be0c6b8fb554eedbfe1621ae3867e70&csf=1&web=1&e=YiDKda" target="_blank">File monitoring problem</a>
+          <a href="https://kppmining365-my.sharepoint.com/:x:/r/personal/kkb16017_kppmining_com/Documents/Procurement/2024/16.%20Project%20DSUPER/User%20login%20DSUPER%20External%2010%2008%202026.xlsx?d=wc222f9cd7cd948c5ada62fcadf1b36f8&csf=1&web=1&e=dl2JTN" target="_blank">File akses DSUPER</a>
+        `,
+        status: "pending",
+        urgent: false
+      },
+      {
+        no: 3,
+        topic: `Tender Ekspedisi belum diumumkan`,
+        supplier: `-`,
+        picSupplier: `-`,
+        picInternal: `-`,
+        todo: `Proses ttd BA tender, BA akan diprint Mas Aji, lanjut ttd SM dan BOD.`,
+        file: `<a href="https://kppmining365-my.sharepoint.com/:f:/r/personal/kkb16017_kppmining_com/Documents/Procurement/2026/03.%20Tender/06.%20Tender%20Ekspedisi?d=w9869335eb0404b83884c1c5ed027e3d0&csf=1&web=1&e=iecApU" target="_blank">Link file Tender Ekspedisi</a>`,
+        status: "pending",
+        urgent: false
+      },
+      {
+        no: 4,
+        topic: `Tender Microwave belum proses kontrak, deadlock negosiasi term kontrak 6 bulan`,
+        supplier: `Primacom Interbuana`,
+        picSupplier: `Viola Surya Cipta <vscipta@primacom.co.id>`,
+        picInternal: `Bagas Pramaditya ICT`,
+        todo: `Bantu kawal meeting online Jumat jam 10 WIB, ICT yang akan lead.`,
+        file: `
+          <div>Email: RE: Draft Kontrak Layanan Radio Microwave KPP - Primacom Lokasi INDE dan AGMR</div>
+          <a href="https://teams.microsoft.com/meet/470945951298056?p=jeip3BKQTazcFkDh9Z" target="_blank">Link meeting</a>
+          <a href="https://kppmining365-my.sharepoint.com/:f:/r/personal/kkb16017_kppmining_com/Documents/Procurement/2026/03.%20Tender/01.%20Tender%20Radio%20Link%20AGMR%20INDE%20BDMA%20TOPB?d=w9eebf056b0c040d2bf2d8e66bdb9f123&csf=1&web=1&e=97mSSu" target="_blank">Link evaluasi</a>
+        `,
+        status: "pending",
+        urgent: true
+      },
+      {
+        no: 5,
+        topic: `PO Tender Radio DFAST INDE belum dicreate`,
+        supplier: `Aplikanusa Lintasarta`,
+        picSupplier: `Shanty Zara <shanty.zara@lintasarta.co.id>`,
+        picInternal: `Bagas dan Maya Regina ICT`,
+        todo: `PR no 92384 site INDE, tolong proses PO.`,
+        file: `
+          <a href="https://kppmining365-my.sharepoint.com/:f:/r/personal/kkb16017_kppmining_com/Documents/Procurement/2026/03.%20Tender/07.%20Radio%20Gateway%20DFAST%20INDE?d=wfba51789f2f048c68a20cefbe90753fd&csf=1&web=1&e=GMVHlD" target="_blank">Link BA tender fullsigned</a>
+          <div>Nama file: BA EVALUASI TENDER RADIO GATEWAY INDE FULL SIGNED</div>
+          <div>Nama email: RE: URGENT : Req PO project Radio Komunikasi Dfast Ultimate site KPP INDE</div>
+        `,
+        status: "pending",
+        urgent: true
+      },
+      {
+        no: 6,
+        topic: `Pengadaan perlengkapan network ICT site PKNS belum naik PO`,
+        supplier: `-`,
+        picSupplier: `-`,
+        picInternal: `Bagas dan Maya Regina ICT`,
+        todo: `Apabila dikejar, proses repeat order saja.`,
+        file: `
+          <a href="https://kppmining365-my.sharepoint.com/:x:/g/personal/kbiho049_kppmining_com/IQCCI9KrI9O8RZusMYeqJzOtAalHHR9I9L1ucAsnQsmg6og?e=mynWwj" target="_blank">Link evaluasi sebelumnya 1</a>
+          <a href="https://kppmining365-my.sharepoint.com/:x:/r/personal/kkb16017_kppmining_com/Documents/Procurement/2026/03.%20Tender/03.%20Tender%20ICT%20APEL/capex%20opex%20site%20apel%202026.xlsx?d=wc9ef3af06654473b816537bd2af298c4&csf=1&web=1&e=MU7HUh" target="_blank">Link evaluasi sebelumnya 2</a>
+        `,
+        status: "pending",
+        urgent: false
+      },
+      {
+        no: 7,
+        topic: `Pending proses PO Capex PLANT 2026`,
+        supplier: `-`,
+        picSupplier: `-`,
+        picInternal: `Aditya Suryadi, Abdul Aziz, Rendra Yudha`,
+        todo: `Apabila dikejar, proses repeat order saja atau penawaran sudah ada di email. Harus evaluasi quotation dahulu.`,
+        file: `
+          <div>Email: RFQ Workshop Tool - [NAMA SUPPLIER] - 31 Juli 2026</div>
+          <div>Contoh: RFQ Workshop Tool - PT. Narmada Setia - 31 Juli 2026</div>
+          <a href="https://kppmining365.sharepoint.com/:x:/r/sites/TSF/_layouts/15/Doc.aspx?sourcedoc=%7B8788F1E9-5760-43B9-8BDE-5C00F4F17CE4%7D&file=Monitoring%20Capex%20Workshop%20Equipment%202025.xlsx&action=default&mobileredirect=true" target="_blank">File monitoring PLANT</a>
+        `,
+        status: "pending",
+        urgent: false
+      },
+      {
+        no: 8,
+        topic: `Monitoring OSPO`,
+        supplier: `-`,
+        picSupplier: `-`,
+        picInternal: `Jiwana`,
+        todo: `Pakai file ini untuk mempermudah monitoring OSPO, simpan file di lokal. Klik saja tombolnya.`,
+        file: `<a href="https://kppmining365-my.sharepoint.com/:x:/r/personal/kkb16017_kppmining_com/Documents/tool%20reminder%20ospo%20v1.xlsm?d=w92a38db5d94b4c6a89da183d3e5c5815&csf=1&web=1&e=ciCePO" target="_blank">Link file OSPO</a>`,
+        status: "pending",
+        urgent: false
+      },
+      {
+        no: 9,
+        topic: `Monitoring Part Lartas DHL batch II`,
+        supplier: `DHL`,
+        picSupplier: `Presillya Anindita Narendraputri (DHL ID) <presillya.anindita@dhl.com>`,
+        picInternal: `Novriyanto Husada, Andika Galih Pramesti, Rudi Ahmadi, Lukman/Zahid, Jiwana`,
+        todo: `Barang sudah bisa diself collect oleh WHS ke DHL Balikpapan, tanyakan kapan jadwal self collect. Lalu harus buat surat kuasa a.n saya yang ditujukan ke DHL. DHL akan kirim invoice revisi lengkap dengan materai ke KPP, pembayaran dimonitor Mas Aji.`,
+        file: `<a href="https://kppmining365-my.sharepoint.com/:x:/r/personal/kkb16017_kppmining_com/Documents/Procurement/2026/10.%20Problem%20Suplai%20Sandvik/Item%20IS%20KPP%20Batch%202.xlsx?d=w9080dfd1676a407491b231d36cfec6bd&csf=1&web=1&e=ZpVKrc" target="_blank">Link monitoring</a>`,
+        status: "pending",
+        urgent: false
+      },
+      {
+        no: 10,
+        topic: `Negosiasi Acterys`,
+        supplier: `PT Supersoft`,
+        picSupplier: `Sadewa Tjandra <sadewa.tjandra@ptsupersoft.com>`,
+        picInternal: `Sukamto aka Bong`,
+        todo: `Apabila ditanya Bong, Supersoft belum menyampaikan budgetary pricing confirmation dari principal Acterys.`,
+        file: `Email judul: Re: Acterys Subscription Renewal Quote for KPP`,
+        status: "pending",
+        urgent: false
+      },
+      {
+        no: 11,
+        topic: `BA Rebate AN Handak`,
+        supplier: `MNK`,
+        picSupplier: `Asikin`,
+        picInternal: `-`,
+        todo: `Clear sampai Juli.`,
+        file: `<a href="https://kppmining365-my.sharepoint.com/:f:/r/personal/kkb16017_kppmining_com/Documents/Procurement/Procurement%20David/Rekonsil%20Rebate%20MNK?d=wa4556cb47ff54eff87a2abc035278900&csf=1&web=1&e=QjeUM8" target="_blank">Link folder</a>`,
+        status: "clear",
+        urgent: false
+      },
+      {
+        no: 12,
+        topic: `Harga Handak dan PO Handak`,
+        supplier: `MNK Dahana Orica`,
+        picSupplier: `Asikin, Fathiya, Slamet`,
+        picInternal: `-`,
+        todo: `Clear.`,
+        file: `<a href="https://kppmining365-my.sharepoint.com/:f:/r/personal/kkb16017_kppmining_com/Documents/Procurement/Procurement%20David/Harga%20Handak?d=w477f5552de3648108d089db17172ae59&csf=1&web=1&e=LAcSbC" target="_blank">Link folder</a>`,
+        status: "clear",
+        urgent: false
+      },
+      {
+        no: 13,
+        topic: `Kurs Handak`,
+        supplier: `-`,
+        picSupplier: `-`,
+        picInternal: `-`,
+        todo: `Clear.`,
+        file: `<a href="https://kppmining365-my.sharepoint.com/:f:/r/personal/kkb16017_kppmining_com/Documents/Procurement/Procurement%20David/Kurs%20Bank%20Indonesia%20-%20Kurs%20Handak?d=w756622201b40488ba1d8ed3b2f2b736f&csf=1&web=1&e=TV2GFr" target="_blank">Link folder</a>`,
+        status: "clear",
+        urgent: false
+      },
+      {
+        no: 14,
+        topic: `Kontrak Dahana AGMR expired 31 Juli`,
+        supplier: `Dahana`,
+        picSupplier: `Fathiya`,
+        picInternal: `Rangga Legal`,
+        todo: `Draft kontrak sudah ada. Proses ttd BA addendum, tolong cek apakah sudah masuk BOD.`,
+        file: `
+          <a href="https://kppmining365-my.sharepoint.com/:f:/r/personal/kkb16017_kppmining_com/Documents/Procurement/2026/01.%20Addendum%20Kontrak/06.%20Kontrak%20Dahana%20AGMR?d=w2d66da426fa04f379da3bf62b7115dc9&csf=1&web=1&e=h7pFSK" target="_blank">Link folder kontrak</a>
+          <div>Judul email: FW: Informasi Closing Project BDMA kepada DAHANA</div>
+        `,
+        status: "pending",
+        urgent: false
+      }
+    ];
+
+    const tableBody = document.getElementById("jobTableBody");
+    const searchInput = document.getElementById("searchInput");
+    const supplierFilter = document.getElementById("supplierFilter");
+    const chips = document.querySelectorAll(".chip");
+    const emptyState = document.getElementById("emptyState");
+
+    let activeFilter = "all";
+
+    function populateSupplierFilter() {
+      const suppliers = [...new Set(jobs.map(j => j.supplier).filter(s => s && s !== "-"))].sort();
+      suppliers.forEach(supplier => {
+        const option = document.createElement("option");
+        option.value = supplier;
+        option.textContent = supplier;
+        supplierFilter.appendChild(option);
+      });
+    }
+
+    function badgeHTML(job) {
+      const statusBadge = job.status === "clear"
+        ? `<span class="badge clear">Clear</span>`
+        : `<span class="badge pending">Pending</span>`;
+
+      const urgentBadge = job.urgent ? `<span class="badge urgent">Urgent</span>` : "";
+      return statusBadge + urgentBadge;
+    }
+
+    function renderTable() {
+      const keyword = searchInput.value.toLowerCase().trim();
+      const selectedSupplier = supplierFilter.value;
+
+      const filtered = jobs.filter(job => {
+        const text = [
+          job.topic,
+          job.supplier,
+          job.picSupplier,
+          job.picInternal,
+          job.todo
+        ].join(" ").toLowerCase();
+
+        const matchSearch = text.includes(keyword);
+        const matchSupplier = !selectedSupplier || job.supplier === selectedSupplier;
+
+        let matchChip = true;
+        if (activeFilter === "pending") matchChip = job.status === "pending";
+        if (activeFilter === "clear") matchChip = job.status === "clear";
+        if (activeFilter === "urgent") matchChip = job.urgent === true;
+
+        return matchSearch && matchSupplier && matchChip;
+      });
+
+      tableBody.innerHTML = filtered.map(job => `
+        <tr>
+          <td class="no-col">${job.no}</td>
+          <td>${badgeHTML(job)}</td>
+          <td class="topic">${job.topic}</td>
+          <td>${job.supplier || "-"}</td>
+          <td>${job.picSupplier || "-"}</td>
+          <td>${job.picInternal || "-"}</td>
+          <td>${job.todo || "-"}</td>
+          <td class="td-links">${job.file || "-"}</td>
+        </tr>
+      `).join("");
+
+      emptyState.style.display = filtered.length ? "none" : "block";
+    }
+
+    chips.forEach(chip => {
+      chip.addEventListener("click", () => {
+        chips.forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.dataset.filter;
+        renderTable();
+      });
+    });
+
+    searchInput.addEventListener("input", renderTable);
+    supplierFilter.addEventListener("change", renderTable);
+
+    populateSupplierFilter();
+    renderTable();
+  </script>
+</body>
+</html>
